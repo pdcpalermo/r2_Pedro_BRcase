@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R2 Product — Case Study</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-size: 11.5pt;
+      line-height: 1.75;
+      color: #1a1a1a;
+      background: #fff;
+      padding: 0;
+    }
+
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 72px 72px 80px;
+    }
+
+    h1 {
+      font-size: 22pt;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 40px;
+      letter-spacing: -0.3px;
+    }
+
+    h2 {
+      font-size: 13pt;
+      font-weight: 700;
+      margin-top: 36px;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 14px;
+    }
+
+    ul {
+      padding-left: 24px;
+      margin-bottom: 14px;
+    }
+
+    ul li {
+      margin-bottom: 6px;
+    }
+
+    ul li em {
+      font-style: italic;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 32px 0;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { padding: 48px 60px; }
+      h1 { font-size: 20pt; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <h1>R2 Product - Case Study</h1>
+
+  <h2>Instructions</h2>
+  <ul>
+    <li>In this case, you will find context about R2 and a series of scenarios with specific questions (in bullets) we'd like to go over with you.</li>
+    <li>Please prepare your answers and share them with us prior to the call.</li>
+    <li>There is no "right" format - you can use a deck, doc, or whatever medium is most effective for you - we care much more about how you think, what you'd do in these situations, and how you communicate with us.</li>
+  </ul>
+
+  <hr class="divider" />
+
+  <h2>Background</h2>
+
+  <p>At R2, we've built the capital arm of platforms - payment processors, POS systems, marketplaces - that facilitate small businesses in Latin America to sell online. With R2, platforms such as Rappi, Haulmer, Uber, etc. can now offer flexible and unsecured financing within their merchant dashboard. The R2 lending experience is white-labeled and embedded via APIs. This novel approach is enabling R2 to reach thousands of small businesses that have been historically left unattended by banks and online lenders.</p>
+
+  <p>Today, R2's financial product is revenue-based financing (in the US, it's called a merchant cash advance or "MCA"). We advance a loan amount, for example $5,000, and charge a single, "fixed fee" on the loan amount. If the fixed fee is 20%, then the merchant has to pay back a total of $6,000. Through our integration, R2 automatically collects back its capital with a percentage of each sale that occurs through the platform (the "repayment rate"), until the entire amount is repaid. The loans have a contractual due date (max 1 year), but we usually aim for merchants to pay us back within 4-6 months. Since our financings depend on merchants' future sales, it's challenging to precisely predetermine an APR. Should a merchant's sales increase more than expected after the financing, the loan would get paid back more quickly, increasing the effective APR.</p>
+
+  <p>As a Product Manager, you're in the driver seat, focused on 1/ making it as easy as possible for prospective partners to embed our capital offering and 2/ broadening our suite of financial products within an existing partner's ecosystem. We'd like to get your perspective on the following challenges below, which should paint a realistic picture of how you'd develop our product capabilities.</p>
+
+  <hr class="divider" />
+
+  <h2>A Problematic Partner</h2>
+
+  <p>During your first week, you learn that one of our initial partnerships in Mexico is not meeting our expectations: we have a low conversion rate (~50% less than other partnerships) and initial vintages are projected to be unprofitable. Conversion rate is defined as the percentage of financings created out of the pool of merchants we preapproved in a given month.</p>
+
+  <h3>The R2 Lending Journey</h3>
+
+  <p>When we preapprove a merchant with this partner, we generate and showcase 5 offers (each offer is the same APR per merchant) in the partner's merchant dashboard, via our embeddable component.</p>
+
+  <p>After merchants select an offer, they navigate through a rather frictionless application in which the merchant's personal information is pre-populated based on the data previously obtained by our partner. Applicants subsequently upload an image of an official ID and a proof of address that ideally matches with the identity of the account holder. Once the application is submitted, we run a KYC check on the merchant via a provider and, if no red flags are raised, we automatically generate a contract which they sign on the application. Once signed, funds are disbursed to their bank account.</p>
+
+  <ul>
+    <li><em>What would be 2 or 3 hypotheses of things that you believe could be driving down our conversion rate?</em></li>
+    <li><em>What add. information would you like to have to determine the validity of each hypothesis?</em></li>
+  </ul>
+
+  <p>This partnership is unprofitable largely due to higher-than-expected fraud levels. We label merchants as fraudulent if they receive our financing but never make a single transaction (or payment) thereafter. We launched this partnership quickly, focusing on speed of integration, but sacrificing best practices in risk management in the process.</p>
+
+  <ul>
+    <li><em>Given your understanding of our application process and lending journey, please provide 2 ideas of features you'd consider incorporating to fight fraud in this partnership.</em></li>
+    <li><em>How would you go about quantifying the impact of those features? More precisely, what outcomes would you be measuring and why do you consider them important?</em></li>
+    <li><em>What would be your approach to determine which one of those 2 features you'd prioritize in order to implement within an upcoming sprint?</em></li>
+  </ul>
+
+  <hr class="divider" />
+
+  <h2>New Market Strategy</h2>
+
+  <p>You've just learned that we signed our first partnership with a leading marketplace in Brazil. While Mexico, Chile, Peru, and Colombia have been our markets so far, Brazil presents us with an opportunity to grow and further diversify our loan book in a key market that is in a highly competitive market.</p>
+
+  <p>Challenges, however, abound: it's a new country with more stringent lending regulation, fx volatility is at an all-time high, fraud is pervasive, and we have a cold-start problem because we don't have credit behavior data for this ecosystem just yet.</p>
+
+  <p>From a product standpoint, we need to build out some of our core capabilities that are necessary to scale. For instance, we need to develop the ability to make several disbursements programmatically (payouts), make it easy to receive direct payments in the form of cash at a local convenience store (cashins), integrate with Brazil's credit bureau, and adjust our credit product to comply with local regulations. We typically leverage providers to obtain these capabilities.</p>
+
+  <ul>
+    <li><em>Brazil has interest rate limits. Based on your understanding of our revenue-based financing product, why would usury rate limits be an obstacle for R2?</em></li>
+    <li><em>What adjustments would you recommend to the characteristics of our loan product in order to comply with regulation?</em></li>
+    <li><em>Assessing the list above, what would be your process to determine which core capability to prioritize first? Is there another core capability that we should consider as a multi-country embedded lending startup?</em></li>
+  </ul>
+
+  <hr class="divider" />
+
+  <h2>Becoming Stickier</h2>
+
+  <p>Our mission is to provide SMBs with frictionless access to capital. By integrating onto platforms and providing revenue-based financing, we've managed to entrench ourselves inside ecosystems with hundreds of thousands of small merchants.</p>
+
+  <p>Revenue-based financing is a good wedge for integrations, but it's just a first financial product. We'd like to offer more financial products to merchants, which could help widen our merchant reach as well as reduce risk.</p>
+
+  <ul>
+    <li><em>What would be the next financial product you'd like to offer SMB sellers on this platform? Why?</em></li>
+    <li><em>We often sign 2-year partnership agreements with our partners. If we perform well, our partners are happy (growing revenue, risk free), but may be inadvertently incentivizing them to do this in-house and keep a bigger piece of the pie. From a product standpoint, how could R2 protect itself or what could R2 do to become more indispensable within the platform?</em></li>
+  </ul>
+
+  <hr class="divider" />
+
+  <h2>Evaluation Criteria</h2>
+
+  <ul>
+    <li>Strategic thinking &amp; questioning</li>
+    <li>Domain knowledge</li>
+    <li>Quality of insights produced</li>
+    <li>Clarity of communication</li>
+  </ul>
+
+  <p>Please use whatever tools or means of communication you are most comfortable with. Please audit all your tool outputs. There is no right or wrong way - we view this as a way to learn more about how you like to structure, execute, and express your thinking &amp; work.</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCA vs Price — Model Comparison</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #00c896;
+      --mca: #ff6b6b;
+      --text: #e8e8e8;
+      --muted: #888;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(13,13,13,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header .logo { font-weight: 700; font-size: 16px; color: var(--accent); }
+    header h1 { font-size: 14px; font-weight: 500; color: var(--muted); }
+
+    /* LAYOUT */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 52px);
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 320px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      padding: 24px;
+      overflow-y: auto;
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+    }
+
+    .ctrl-group { margin-bottom: 28px; }
+    .ctrl-group-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ctrl-group-title.mca { color: var(--mca); border-color: rgba(255,107,107,0.3); }
+    .ctrl-group-title.price { color: var(--accent); border-color: rgba(0,200,150,0.3); }
+
+    .ctrl {
+      margin-bottom: 14px;
+    }
+    .ctrl-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .ctrl-label { font-size: 12px; color: var(--muted); }
+    .ctrl-value { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: var(--surface2);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px; height: 14px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px; height: 14px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+    .sidebar .mca-group input[type="range"]::-webkit-slider-thumb { background: var(--mca); }
+    .sidebar .mca-group input[type="range"]::-moz-range-thumb { background: var(--mca); }
+
+    .btn-reset {
+      width: 100%;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-reset:hover { color: var(--text); border-color: #444; }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 28px 32px;
+      min-width: 0;
+    }
+
+    /* SUMMARY */
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .summary-card.mca { border-top: 2px solid var(--mca); }
+    .summary-card.price { border-top: 2px solid var(--accent); }
+    .summary-card .model-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      margin-bottom: 14px;
+    }
+    .summary-card.mca .model-label { color: var(--mca); }
+    .summary-card.price .model-label { color: var(--accent); }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .metric-box .metric-val {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-card.mca .metric-val { color: var(--mca); }
+    .summary-card.price .metric-val { color: var(--accent); }
+    .metric-box .metric-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .summary-warning {
+      margin-top: 12px;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(255,107,107,0.08);
+      border: 1px solid rgba(255,107,107,0.2);
+      color: var(--mca);
+      display: none;
+    }
+    .summary-warning.active { display: block; }
+
+    /* CHARTS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .chart-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: -0.2px;
+    }
+    .chart-insight {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 260px;
+    }
+
+    /* DEFAULT ANALYSIS */
+    .default-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .default-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .default-section .chart-insight { margin-bottom: 16px; }
+    .default-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .default-slider-row input { flex: 1; }
+    .default-slider-row .month-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 80px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .default-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .default-card {
+      padding: 16px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .default-card.mca {
+      background: rgba(255,107,107,0.06);
+      border: 1px solid rgba(255,107,107,0.15);
+    }
+    .default-card.price {
+      background: rgba(0,200,150,0.06);
+      border: 1px solid rgba(0,200,150,0.15);
+    }
+    .default-card .card-label {
+      font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .default-card.mca .card-label { color: var(--mca); }
+    .default-card.price .card-label { color: var(--accent); }
+    .default-card .big-num {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    .default-card.mca .big-num { color: var(--mca); }
+    .default-card.price .big-num { color: var(--accent); }
+    .default-card .detail { color: var(--muted); font-size: 12px; }
+
+    .verdict {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .verdict.danger {
+      background: rgba(255,107,107,0.08);
+      border: 1px solid rgba(255,107,107,0.2);
+      color: var(--text);
+    }
+    .verdict.safe {
+      background: rgba(0,200,150,0.06);
+      border: 1px solid rgba(0,200,150,0.15);
+      color: var(--text);
+    }
+    .verdict strong.mca { color: var(--mca); }
+    .verdict strong.price { color: var(--accent); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .summary { grid-template-columns: 1fr; }
+      .default-cards { grid-template-columns: 1fr; }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">R2</div>
+  <h1>MCA vs Fixed-Rate (Price) — Model Comparison</h1>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="ctrl-group">
+      <div class="ctrl-group-title">Shared Parameters</div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Loan Amount</span><span class="ctrl-value" id="v-loan">$5,000</span></div>
+        <input type="range" id="s-loan" min="500" max="25000" step="500" value="5000">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Monthly Revenue</span><span class="ctrl-value" id="v-revenue">$5,000</span></div>
+        <input type="range" id="s-revenue" min="1000" max="30000" step="500" value="5000">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Deduction Rate (% of sales)</span><span class="ctrl-value" id="v-deduction">20%</span></div>
+        <input type="range" id="s-deduction" min="0.05" max="0.50" step="0.01" value="0.20">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Profit Margin</span><span class="ctrl-value" id="v-margin">5%</span></div>
+        <input type="range" id="s-margin" min="0.01" max="0.25" step="0.01" value="0.05">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Switching Cost</span><span class="ctrl-value" id="v-switch">$2,000</span></div>
+        <input type="range" id="s-switch" min="250" max="15000" step="250" value="2000">
+      </div>
+    </div>
+
+    <div class="ctrl-group mca-group">
+      <div class="ctrl-group-title mca">MCA Model</div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Fixed Fee</span><span class="ctrl-value" id="v-fee">20%</span></div>
+        <input type="range" id="s-fee" min="0.05" max="0.50" step="0.01" value="0.20">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Max Term</span><span class="ctrl-value" id="v-maxterm">12 mo</span></div>
+        <input type="range" id="s-maxterm" min="3" max="24" step="1" value="12">
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-group-title price">Price Model (Fixed-Rate)</div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Monthly Interest Rate</span><span class="ctrl-value" id="v-rate">8.0%</span></div>
+        <input type="range" id="s-rate" min="0.01" max="0.20" step="0.005" value="0.08">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-header"><span class="ctrl-label">Installments</span><span class="ctrl-value" id="v-installments">6 mo</span></div>
+        <input type="range" id="s-installments" min="1" max="24" step="1" value="6">
+      </div>
+    </div>
+
+    <button class="btn-reset" onclick="resetDefaults()">Reset to Defaults</button>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- SUMMARY -->
+    <div class="summary">
+      <div class="summary-card mca">
+        <div class="model-label">MCA (Merchant Cash Advance)</div>
+        <div class="metrics-row">
+          <div class="metric-box"><div class="metric-val" id="m-mca-pmt">—</div><div class="metric-lbl">Monthly deduction</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-mca-cost">—</div><div class="metric-lbl">Total cost</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-mca-apr">—</div><div class="metric-lbl">Effective APR</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-mca-months">—</div><div class="metric-lbl">Months to repay</div></div>
+        </div>
+        <div class="summary-warning" id="w-mca"></div>
+      </div>
+      <div class="summary-card price">
+        <div class="model-label">Price (Fixed-Rate Installment)</div>
+        <div class="metrics-row">
+          <div class="metric-box"><div class="metric-val" id="m-price-pmt">—</div><div class="metric-lbl">Monthly installment</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-price-cost">—</div><div class="metric-lbl">Total interest</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-price-apr">—</div><div class="metric-lbl">Effective APR</div></div>
+          <div class="metric-box"><div class="metric-val" id="m-price-months">—</div><div class="metric-lbl">Months to repay</div></div>
+        </div>
+        <div class="summary-warning" id="w-price"></div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Outstanding Balance Over Time</h3>
+        <div class="chart-insight">MCA starts at principal + fee. Price amortizes interest — starting balance is the principal only.</div>
+        <div class="chart-wrap"><canvas id="c-balance"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Effective APR by Revenue Level</h3>
+        <div class="chart-insight">MCA penalizes high earners: faster repayment means a higher effective rate. Price stays constant.</div>
+        <div class="chart-wrap"><canvas id="c-apr"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Monthly Payment vs Merchant Profit</h3>
+        <div class="chart-insight">When deductions exceed monthly profit, the merchant loses money every month they participate.</div>
+        <div class="chart-wrap"><canvas id="c-burden"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Default Incentive Over Time</h3>
+        <div class="chart-insight">Above zero = default is rational. MCA debt is unenforceable off-platform. Price debt persists and accrues interest.</div>
+        <div class="chart-wrap"><canvas id="c-default"></canvas></div>
+      </div>
+    </div>
+
+    <!-- DEFAULT ANALYSIS -->
+    <div class="default-section">
+      <h3>Default Scenario Analysis</h3>
+      <div class="chart-insight">Select a month to see the consequences of the merchant stopping all platform activity at that point.</div>
+      <div class="default-slider-row">
+        <span class="ctrl-label">Default at month</span>
+        <input type="range" id="s-default-month" min="0" max="12" step="1" value="2">
+        <span class="month-val" id="v-default-month">Month 2</span>
+      </div>
+      <div class="default-cards">
+        <div class="default-card mca">
+          <div class="card-label">MCA outcome</div>
+          <div class="big-num" id="d-mca-net">—</div>
+          <div class="detail" id="d-mca-detail"></div>
+        </div>
+        <div class="default-card price">
+          <div class="card-label">Price outcome</div>
+          <div class="big-num" id="d-price-net">—</div>
+          <div class="detail" id="d-price-detail"></div>
+        </div>
+      </div>
+      <div class="verdict" id="d-verdict"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const DEFAULTS = {
+  loan: 5000, revenue: 5000, deduction: 0.20, margin: 0.05,
+  switchCost: 2000, fee: 0.20, maxTerm: 12, rate: 0.08, installments: 6
+};
+
+const P = { ...DEFAULTS };
+
+// ============================================================
+// FORMATTING
+// ============================================================
+const fmtUSD = v => {
+  if (Math.abs(v) >= 1000) return (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
+  return (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(0);
+};
+const fmtPct = v => (v * 100).toFixed(1) + '%';
+const fmtPct0 = v => Math.round(v * 100) + '%';
+
+// ============================================================
+// CALCULATIONS
+// ============================================================
+function simulateMCA() {
+  const totalOwed = P.loan * (1 + P.fee);
+  const monthlyPmt = P.revenue * P.deduction;
+  const schedule = []; // index 0 = month 1
+  let bal = totalOwed;
+
+  for (let m = 1; m <= P.maxTerm && bal > 0.01; m++) {
+    const pmt = Math.min(monthlyPmt, bal);
+    bal = Math.max(0, bal - pmt);
+    const paid = totalOwed - bal;
+    schedule.push({ month: m, payment: pmt, balance: bal, totalPaid: paid });
+  }
+
+  const flows = [-P.loan];
+  schedule.forEach(s => flows.push(s.payment));
+  const irr = solveIRR(flows);
+  const apr = irr > 0 ? Math.pow(1 + irr, 12) - 1 : NaN;
+
+  return {
+    schedule, totalOwed, monthlyPmt,
+    totalPaid: schedule.length ? schedule[schedule.length - 1].totalPaid : 0,
+    totalCost: P.loan * P.fee,
+    months: schedule.length,
+    apr, fullyRepaid: bal < 0.01, remaining: bal
+  };
+}
+
+function simulatePrice() {
+  const r = P.rate, n = P.installments, L = P.loan;
+  if (r < 0.0001) {
+    const pmt = L / n;
+    const schedule = [];
+    let bal = L;
+    for (let m = 1; m <= n; m++) {
+      bal -= pmt;
+      schedule.push({ month: m, payment: pmt, interest: 0, principal: pmt, balance: Math.max(0, bal), totalPaid: pmt * m });
+    }
+    return { schedule, pmt, totalPaid: L, totalCost: 0, months: n, apr: 0, fullyRepaid: true, remaining: 0 };
+  }
+
+  const pmt = L * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  const schedule = [];
+  let bal = L;
+
+  for (let m = 1; m <= n; m++) {
+    const interest = bal * r;
+    const principal = Math.min(pmt - interest, bal);
+    bal = Math.max(0, bal - principal);
+    schedule.push({ month: m, payment: pmt, interest, principal, balance: bal, totalPaid: pmt * m });
+  }
+
+  const apr = Math.pow(1 + r, 12) - 1;
+  return {
+    schedule, pmt,
+    totalPaid: pmt * n,
+    totalCost: pmt * n - L,
+    months: n, apr,
+    fullyRepaid: bal < 0.01, remaining: bal
+  };
+}
+
+function solveIRR(flows) {
+  const npv = rate => flows.reduce((s, cf, t) => s + cf / Math.pow(1 + rate, t), 0);
+  const dnpv = rate => flows.reduce((s, cf, t) => t === 0 ? s : s - t * cf / Math.pow(1 + rate, t + 1), 0);
+
+  // Newton-Raphson
+  let r = 0.05;
+  for (let i = 0; i < 100; i++) {
+    const f = npv(r), df = dnpv(r);
+    if (Math.abs(f) < 1e-9) return r;
+    if (Math.abs(df) < 1e-14) break;
+    const next = r - f / df;
+    if (next <= -0.99 || next > 10 || isNaN(next)) break;
+    r = next;
+  }
+
+  // Bisection fallback
+  let lo = 0.0001, hi = 5.0;
+  if (npv(lo) < 0) return lo;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (npv(mid) > 0) lo = mid; else hi = mid;
+    if (hi - lo < 1e-9) return mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function calcAPRSensitivity() {
+  const revs = [], mcaAPRs = [], priceAPR = (Math.pow(1 + P.rate, 12) - 1) * 100;
+  const priceAPRs = [];
+  const step = Math.max(500, Math.round((30000 - 1000) / 40 / 500) * 500) || 500;
+
+  for (let rev = 1000; rev <= 30000; rev += step) {
+    revs.push(rev);
+    priceAPRs.push(priceAPR);
+
+    const totalOwed = P.loan * (1 + P.fee);
+    const mPmt = rev * P.deduction;
+    if (mPmt < 0.01) { mcaAPRs.push(NaN); continue; }
+
+    const months = Math.ceil(totalOwed / mPmt);
+    const flows = [-P.loan];
+    let bal = totalOwed;
+    for (let m = 0; m < Math.min(months, P.maxTerm); m++) {
+      const pmt = Math.min(mPmt, bal);
+      bal = Math.max(0, bal - pmt);
+      flows.push(pmt);
+    }
+    const irr = solveIRR(flows);
+    mcaAPRs.push(irr > 0 ? Math.min((Math.pow(1 + irr, 12) - 1) * 100, 999) : NaN);
+  }
+
+  return { revs, mcaAPRs, priceAPRs };
+}
+
+function calcDefaultIncentive(mca, price) {
+  const maxM = Math.max(mca.months, price.months, P.maxTerm);
+  const months = [], mcaLine = [], priceLine = [];
+
+  for (let m = 0; m <= maxM; m++) {
+    months.push(m);
+
+    // MCA: remaining obligation - switching cost (debt unenforceable off-platform)
+    const mcaPaid = m === 0 ? 0 : m <= mca.schedule.length ? mca.schedule[m - 1].totalPaid : mca.totalPaid;
+    const mcaRemaining = Math.max(0, mca.totalOwed - mcaPaid);
+    mcaLine.push(mcaRemaining - P.switchCost);
+
+    // Price: future interest avoided - switching cost (principal still owed)
+    const pricePaid = m === 0 ? 0 : m <= price.schedule.length ? price.schedule[m - 1].totalPaid : price.totalPaid;
+    const priceRemainingPMTs = Math.max(0, price.totalPaid - pricePaid);
+    const priceRemainingBal = m === 0 ? P.loan : m <= price.schedule.length ? price.schedule[m - 1].balance : 0;
+    // Net benefit = avoided deductions - switching cost - debt that still exists
+    priceLine.push(priceRemainingPMTs - P.switchCost - priceRemainingBal);
+  }
+
+  return { months, mcaLine, priceLine };
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+const CHART_COLORS = {
+  mca: '#ff6b6b', mcaBg: 'rgba(255,107,107,0.08)',
+  price: '#00c896', priceBg: 'rgba(0,200,150,0.08)',
+  ref: 'rgba(255,180,0,0.5)', grid: 'rgba(255,255,255,0.06)',
+  tick: '#888'
+};
+
+const BASE_OPTS = {
+  responsive: true, maintainAspectRatio: false, animation: false,
+  interaction: { intersect: false, mode: 'index' },
+  plugins: {
+    legend: { labels: { color: '#888', font: { size: 11 }, usePointStyle: true, pointStyle: 'circle', boxWidth: 6, padding: 14 } },
+    tooltip: {
+      backgroundColor: '#1e1e1e', titleColor: '#e8e8e8', bodyColor: '#aaa',
+      borderColor: '#2a2a2a', borderWidth: 1, padding: 10, cornerRadius: 6,
+      titleFont: { size: 12, weight: '600' }, bodyFont: { size: 11 }
+    }
+  },
+  scales: {
+    x: { grid: { color: CHART_COLORS.grid }, ticks: { color: CHART_COLORS.tick, font: { size: 10 } } },
+    y: { grid: { color: CHART_COLORS.grid }, ticks: { color: CHART_COLORS.tick, font: { size: 10 } } }
+  }
+};
+
+function opts(overrides) {
+  return JSON.parse(JSON.stringify({ ...BASE_OPTS, ...overrides }));
+}
+
+let cBalance, cAPR, cBurden, cDefault;
+
+function initCharts() {
+  // 1. Balance
+  cBalance = new Chart(document.getElementById('c-balance'), {
+    type: 'line',
+    data: { labels: [], datasets: [
+      { label: 'MCA', borderColor: CHART_COLORS.mca, backgroundColor: CHART_COLORS.mcaBg, fill: true, borderWidth: 2, pointRadius: 0, tension: 0.1 },
+      { label: 'Price', borderColor: CHART_COLORS.price, backgroundColor: CHART_COLORS.priceBg, fill: true, borderWidth: 2, pointRadius: 0, tension: 0.1 },
+      { label: 'Switching cost', borderColor: CHART_COLORS.ref, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false }
+    ] },
+    options: (() => {
+      const o = opts();
+      o.scales.x.title = { display: true, text: 'Month', color: '#666', font: { size: 10 } };
+      o.scales.y.title = { display: true, text: 'Balance ($)', color: '#666', font: { size: 10 } };
+      o.plugins.tooltip.callbacks = { label: ctx => ctx.dataset.label + ': ' + fmtUSD(ctx.parsed.y) };
+      return o;
+    })()
+  });
+
+  // 2. APR
+  cAPR = new Chart(document.getElementById('c-apr'), {
+    type: 'line',
+    data: { labels: [], datasets: [
+      { label: 'MCA effective APR', borderColor: CHART_COLORS.mca, borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false },
+      { label: 'Price APR', borderColor: CHART_COLORS.price, borderWidth: 2, pointRadius: 0, borderDash: [6, 4], fill: false },
+      { label: 'Current revenue', borderColor: 'rgba(255,255,255,0.25)', borderDash: [3, 3], borderWidth: 1, pointRadius: 0, fill: false }
+    ] },
+    options: (() => {
+      const o = opts();
+      o.scales.x.title = { display: true, text: 'Monthly Revenue ($)', color: '#666', font: { size: 10 } };
+      o.scales.y.title = { display: true, text: 'Effective APR (%)', color: '#666', font: { size: 10 } };
+      o.scales.y.max = 500;
+      o.plugins.tooltip.callbacks = {
+        title: items => 'Revenue: ' + fmtUSD(items[0].parsed.x || parseFloat(items[0].label)),
+        label: ctx => ctx.dataset.label + ': ' + (isNaN(ctx.parsed.y) ? 'N/A' : ctx.parsed.y.toFixed(1) + '%')
+      };
+      return o;
+    })()
+  });
+
+  // 3. Burden
+  cBurden = new Chart(document.getElementById('c-burden'), {
+    type: 'bar',
+    data: { labels: [], datasets: [
+      { label: 'MCA deduction', backgroundColor: 'rgba(255,107,107,0.6)', borderRadius: 3 },
+      { label: 'Price installment', backgroundColor: 'rgba(0,200,150,0.6)', borderRadius: 3 },
+      { label: 'Monthly profit', type: 'line', borderColor: CHART_COLORS.ref, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false, order: 0 }
+    ] },
+    options: (() => {
+      const o = opts();
+      o.scales.x.title = { display: true, text: 'Month', color: '#666', font: { size: 10 } };
+      o.scales.y.title = { display: true, text: 'Amount ($)', color: '#666', font: { size: 10 } };
+      o.plugins.tooltip.callbacks = { label: ctx => ctx.dataset.label + ': ' + fmtUSD(ctx.parsed.y) };
+      return o;
+    })()
+  });
+
+  // 4. Default incentive
+  cDefault = new Chart(document.getElementById('c-default'), {
+    type: 'line',
+    data: { labels: [], datasets: [
+      { label: 'MCA net benefit', borderColor: CHART_COLORS.mca, backgroundColor: CHART_COLORS.mcaBg, fill: true, borderWidth: 2, pointRadius: 2, pointBackgroundColor: CHART_COLORS.mca, tension: 0.1 },
+      { label: 'Price net benefit', borderColor: CHART_COLORS.price, backgroundColor: CHART_COLORS.priceBg, fill: true, borderWidth: 2, pointRadius: 2, pointBackgroundColor: CHART_COLORS.price, tension: 0.1 },
+      { label: 'Rationality threshold', borderColor: 'rgba(255,255,255,0.2)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0, fill: false }
+    ] },
+    options: (() => {
+      const o = opts();
+      o.scales.x.title = { display: true, text: 'Default at month', color: '#666', font: { size: 10 } };
+      o.scales.y.title = { display: true, text: 'Net benefit of defaulting ($)', color: '#666', font: { size: 10 } };
+      o.plugins.tooltip.callbacks = { label: ctx => ctx.dataset.label + ': ' + fmtUSD(ctx.parsed.y) };
+      return o;
+    })()
+  });
+}
+
+// ============================================================
+// UPDATE
+// ============================================================
+function updateAll() {
+  const mca = simulateMCA();
+  const price = simulatePrice();
+
+  // Summary
+  document.getElementById('m-mca-pmt').textContent = fmtUSD(mca.monthlyPmt);
+  document.getElementById('m-mca-cost').textContent = fmtUSD(mca.totalCost);
+  document.getElementById('m-mca-apr').textContent = isNaN(mca.apr) ? 'N/A' : fmtPct0(mca.apr);
+  document.getElementById('m-mca-months').textContent = mca.fullyRepaid ? mca.months + ' mo' : '>' + P.maxTerm + ' mo';
+
+  document.getElementById('m-price-pmt').textContent = fmtUSD(price.pmt);
+  document.getElementById('m-price-cost').textContent = fmtUSD(price.totalCost);
+  document.getElementById('m-price-apr').textContent = fmtPct0(price.apr);
+  document.getElementById('m-price-months').textContent = price.months + ' mo';
+
+  // Warnings
+  const wMca = document.getElementById('w-mca');
+  if (!mca.fullyRepaid) {
+    wMca.textContent = 'Does not fully repay within ' + P.maxTerm + ' months. Remaining: ' + fmtUSD(mca.remaining);
+    wMca.classList.add('active');
+  } else { wMca.classList.remove('active'); }
+
+  const wPrice = document.getElementById('w-price');
+  const monthlyDeduction = P.revenue * P.deduction;
+  if (monthlyDeduction < price.pmt) {
+    wPrice.textContent = 'Monthly deduction (' + fmtUSD(monthlyDeduction) + ') < installment (' + fmtUSD(price.pmt) + '). Shortfall: ' + fmtUSD(price.pmt - monthlyDeduction) + '/month.';
+    wPrice.classList.add('active');
+  } else { wPrice.classList.remove('active'); }
+
+  // Chart 1: Balance
+  const maxM = Math.max(mca.months, price.months) + 1;
+  const balLabels = Array.from({ length: maxM + 1 }, (_, i) => i);
+  const mcaBals = [mca.totalOwed, ...mca.schedule.map(s => s.balance)];
+  const priceBals = [P.loan, ...price.schedule.map(s => s.balance)];
+  // Pad shorter series
+  while (mcaBals.length < balLabels.length) mcaBals.push(mcaBals[mcaBals.length - 1] || 0);
+  while (priceBals.length < balLabels.length) priceBals.push(0);
+  const switchLine = balLabels.map(() => P.switchCost);
+
+  cBalance.data.labels = balLabels;
+  cBalance.data.datasets[0].data = mcaBals;
+  cBalance.data.datasets[1].data = priceBals;
+  cBalance.data.datasets[2].data = switchLine;
+  cBalance.update('none');
+
+  // Chart 2: APR sensitivity
+  const sens = calcAPRSensitivity();
+  cAPR.data.labels = sens.revs.map(r => (r / 1000).toFixed(r % 1000 === 0 ? 0 : 1) + 'k');
+  cAPR.data.datasets[0].data = sens.mcaAPRs;
+  cAPR.data.datasets[1].data = sens.priceAPRs;
+  // Vertical line at current revenue
+  const currentRevLine = sens.revs.map(r => r === P.revenue || (r <= P.revenue && (r + 500) > P.revenue) ? 500 : null);
+  cAPR.data.datasets[2].data = currentRevLine; // won't render well as vertical — use annotation instead
+  // Better: just set a max y that's sensible
+  const maxAPR = Math.max(...sens.mcaAPRs.filter(v => !isNaN(v) && v < 1000), ...sens.priceAPRs, 100);
+  cAPR.options.scales.y.max = Math.min(Math.ceil(maxAPR / 50) * 50 + 50, 999);
+  cAPR.update('none');
+
+  // Chart 3: Burden
+  const burdenMax = Math.max(mca.months, price.months);
+  const burdenLabels = Array.from({ length: burdenMax }, (_, i) => i + 1);
+  const mcaDeds = burdenLabels.map((m) => m <= mca.months ? Math.min(mca.monthlyPmt, mca.schedule[m - 1]?.balance + mca.schedule[m - 1]?.payment || mca.monthlyPmt) : 0);
+  const priceDeds = burdenLabels.map(m => m <= price.months ? price.pmt : 0);
+  const profitLine = burdenLabels.map(() => P.revenue * P.margin);
+
+  cBurden.data.labels = burdenLabels;
+  cBurden.data.datasets[0].data = mcaDeds;
+  cBurden.data.datasets[1].data = priceDeds;
+  cBurden.data.datasets[2].data = profitLine;
+  cBurden.update('none');
+
+  // Chart 4: Default incentive
+  const di = calcDefaultIncentive(mca, price);
+  const zeroLine = di.months.map(() => 0);
+
+  cDefault.data.labels = di.months;
+  cDefault.data.datasets[0].data = di.mcaLine;
+  cDefault.data.datasets[1].data = di.priceLine;
+  cDefault.data.datasets[2].data = zeroLine;
+  cDefault.update('none');
+
+  // Default slider max
+  const defSlider = document.getElementById('s-default-month');
+  defSlider.max = Math.max(mca.months, price.months);
+  if (parseInt(defSlider.value) > parseInt(defSlider.max)) defSlider.value = defSlider.max;
+  updateDefaultScenario(mca, price);
+}
+
+function updateDefaultScenario(mca, price) {
+  const m = parseInt(document.getElementById('s-default-month').value);
+  document.getElementById('v-default-month').textContent = 'Month ' + m;
+
+  // MCA
+  const mcaPaid = m === 0 ? 0 : m <= mca.schedule.length ? mca.schedule[m - 1].totalPaid : mca.totalPaid;
+  const mcaRemaining = Math.max(0, mca.totalOwed - mcaPaid);
+  const mcaNet = mcaRemaining - P.switchCost;
+
+  document.getElementById('d-mca-net').textContent = (mcaNet >= 0 ? '+' : '') + fmtUSD(mcaNet) + ' net';
+  document.getElementById('d-mca-detail').innerHTML =
+    'Paid so far: ' + fmtUSD(mcaPaid) + '<br>' +
+    'Remaining obligation: ' + fmtUSD(mcaRemaining) + ' (unenforceable off-platform)<br>' +
+    'Switching cost: ' + fmtUSD(P.switchCost);
+
+  // Price
+  const priceIdx = m - 1;
+  const priceRemainingBal = m === 0 ? P.loan : m <= price.schedule.length ? price.schedule[priceIdx].balance : 0;
+  const pricePaid = m === 0 ? 0 : m <= price.schedule.length ? price.schedule[priceIdx].totalPaid : price.totalPaid;
+  const priceAvoidedPMTs = Math.max(0, price.totalPaid - pricePaid);
+  const priceNet = priceAvoidedPMTs - P.switchCost - priceRemainingBal;
+  const remainingMonths = Math.max(0, price.months - m);
+  const grownDebt = remainingMonths > 0 ? priceRemainingBal * Math.pow(1 + P.rate, remainingMonths) : priceRemainingBal;
+
+  document.getElementById('d-price-net').textContent = (priceNet >= 0 ? '+' : '') + fmtUSD(priceNet) + ' net';
+  document.getElementById('d-price-detail').innerHTML =
+    'Paid so far: ' + fmtUSD(pricePaid) + '<br>' +
+    'Remaining principal: ' + fmtUSD(priceRemainingBal) + ' (legal obligation persists)<br>' +
+    'If unpaid, balance grows to ' + fmtUSD(grownDebt) + ' in ' + remainingMonths + ' months<br>' +
+    'Switching cost: ' + fmtUSD(P.switchCost);
+
+  // Verdict
+  const verdict = document.getElementById('d-verdict');
+  if (mcaNet > 0) {
+    verdict.className = 'verdict danger';
+    verdict.innerHTML = '<strong class="mca">MCA default is rational.</strong> The merchant saves ' + fmtUSD(mcaRemaining) +
+      ' in avoided payments — ' + fmtUSD(mcaNet) + ' more than the cost of switching platforms. ' +
+      '<strong class="price">Price default is irrational</strong> (' + fmtUSD(Math.abs(priceNet)) +
+      ' net loss) because the debt obligation survives platform departure and interest continues to accrue at ' + fmtPct(P.rate) + '/month.';
+  } else if (m < mca.months && mcaNet <= 0 && mcaNet > -500) {
+    verdict.className = 'verdict safe';
+    verdict.innerHTML = '<strong>Near the tipping point.</strong> MCA default is marginally irrational (' + fmtUSD(Math.abs(mcaNet)) +
+      ' net loss). A small increase in switching cost or a few more payments would push this into safe territory. ' +
+      '<strong class="price">Price remains deeply irrational to default</strong> (' + fmtUSD(Math.abs(priceNet)) + ' net loss).';
+  } else {
+    verdict.className = 'verdict safe';
+    verdict.innerHTML = '<strong>Default is irrational under both models at this point.</strong> MCA: ' + fmtUSD(Math.abs(mcaNet)) +
+      ' net loss. Price: ' + fmtUSD(Math.abs(priceNet)) + ' net loss. The merchant is better off staying and repaying.';
+  }
+}
+
+// ============================================================
+// EVENTS
+// ============================================================
+const SLIDER_MAP = {
+  's-loan': { key: 'loan', fmt: v => fmtUSD(v), display: 'v-loan' },
+  's-revenue': { key: 'revenue', fmt: v => fmtUSD(v), display: 'v-revenue' },
+  's-deduction': { key: 'deduction', fmt: v => fmtPct0(v), display: 'v-deduction' },
+  's-margin': { key: 'margin', fmt: v => fmtPct0(v), display: 'v-margin' },
+  's-switch': { key: 'switchCost', fmt: v => fmtUSD(v), display: 'v-switch' },
+  's-fee': { key: 'fee', fmt: v => fmtPct0(v), display: 'v-fee' },
+  's-maxterm': { key: 'maxTerm', fmt: v => v + ' mo', display: 'v-maxterm' },
+  's-rate': { key: 'rate', fmt: v => (v * 100).toFixed(1) + '%', display: 'v-rate' },
+  's-installments': { key: 'installments', fmt: v => v + ' mo', display: 'v-installments' },
+};
+
+Object.entries(SLIDER_MAP).forEach(([id, cfg]) => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    const v = parseFloat(el.value);
+    P[cfg.key] = v;
+    document.getElementById(cfg.display).textContent = cfg.fmt(v);
+    updateAll();
+  });
+});
+
+document.getElementById('s-default-month').addEventListener('input', () => {
+  const mca = simulateMCA();
+  const price = simulatePrice();
+  updateDefaultScenario(mca, price);
+});
+
+function resetDefaults() {
+  Object.assign(P, DEFAULTS);
+  Object.entries(SLIDER_MAP).forEach(([id, cfg]) => {
+    const el = document.getElementById(id);
+    el.value = DEFAULTS[cfg.key];
+    document.getElementById(cfg.display).textContent = cfg.fmt(DEFAULTS[cfg.key]);
+  });
+  document.getElementById('s-default-month').value = 2;
+  updateAll();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+initCharts();
+updateAll();
+</script>
+
+</body>
+</html>

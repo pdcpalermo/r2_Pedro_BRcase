@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R2 Product Case Study</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #00c896;
+      --accent2: #0077ff;
+      --text: #e8e8e8;
+      --muted: #888;
+      --tag-bg: #1a2e25;
+      --tag-color: #00c896;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(13,13,13,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 56px;
+    }
+
+    .nav-logo {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 120px 80px 80px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,200,150,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: var(--tag-color);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 4px;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      max-width: 820px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 40px;
+    }
+
+    .hero-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-meta-item span:first-child {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .hero-meta-item span:last-child {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 100px 80px;
+      border-bottom: 1px solid var(--border);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 64px;
+    }
+
+    .section-number {
+      font-size: 72px;
+      font-weight: 700;
+      color: var(--border);
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: -8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-title-block { display: block; }
+
+    .section-tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: var(--tag-color);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+    }
+
+    .section-title-block h2 {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.15;
+    }
+
+    .section-title-block p {
+      color: var(--muted);
+      font-size: 15px;
+      margin-top: 10px;
+      max-width: 560px;
+    }
+
+    /* QUESTION BLOCKS */
+    .question-block {
+      margin-bottom: 56px;
+    }
+
+    .question-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 24px;
+      line-height: 1.45;
+      border-left: 2px solid var(--accent);
+      padding-left: 16px;
+    }
+
+    /* CARDS GRID */
+    .cards {
+      display: grid;
+      gap: 16px;
+    }
+
+    .cards-2 { grid-template-columns: 1fr 1fr; }
+    .cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover { border-color: #3a3a3a; }
+
+    .card-icon {
+      font-size: 24px;
+      margin-bottom: 14px;
+    }
+
+    .card-number {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+      line-height: 1.3;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .card ul {
+      padding-left: 16px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .card ul li { margin-bottom: 4px; }
+
+    /* HIGHLIGHT CARD */
+    .card-accent {
+      background: linear-gradient(135deg, rgba(0,200,150,0.07) 0%, rgba(0,200,150,0.02) 100%);
+      border-color: rgba(0,200,150,0.2);
+    }
+
+    .card-accent h3 { color: var(--accent); }
+
+    /* DATA ROW */
+    .data-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .data-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .data-tag .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* PRIORITY TABLE */
+    .priority-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .priority-table th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .priority-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    .priority-table tr:last-child td { border-bottom: none; }
+
+    .priority-table tr:hover td { background: var(--surface2); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-green { background: rgba(0,200,150,0.12); color: var(--accent); }
+    .badge-orange { background: rgba(255,140,0,0.12); color: #ff8c00; }
+    .badge-yellow { background: rgba(255,180,0,0.12); color: #ffb400; }
+    .badge-red { background: rgba(255,70,70,0.12); color: #ff6b6b; }
+    .badge-blue { background: rgba(0,119,255,0.12); color: #4d9fff; }
+
+    /* DIVIDER */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 48px 0;
+    }
+
+    /* INSIGHT BOX */
+    .insight {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 20px 24px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 28px 0;
+    }
+
+    .insight strong { color: var(--text); }
+
+    /* METRICS ROW */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -1px;
+      margin-bottom: 4px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* FLOW */
+    .flow {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .flow-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flow-group-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .flow-group-steps {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .flow-item {
+      flex: 1;
+      border: 1px solid;
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flow-item + .flow-item { border-left: none; }
+    .flow-group-steps .flow-item:first-child { border-radius: 10px 0 0 10px; }
+    .flow-group-steps .flow-item:last-child  { border-radius: 0 10px 10px 0; }
+    .flow-group-steps .flow-item:only-child  { border-radius: 10px; }
+
+    .flow-inner-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      font-size: 11px;
+      flex-shrink: 0;
+      border-top: 1px solid;
+      border-bottom: 1px solid;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 13px;
+      flex-shrink: 0;
+      align-self: center;
+      margin-top: 26px; /* offset to align with steps, not label */
+      width: 16px;
+    }
+
+    .flow-item .flow-num {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+      opacity: 0.6;
+    }
+
+    .flow-item .flow-label {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* Pre-approval — blue */
+    .flow-group--preapproval .flow-group-label { color: #4d9fff; }
+    .flow-group--preapproval .flow-item {
+      background: rgba(0,119,255,0.07);
+      border-color: rgba(0,119,255,0.25);
+      color: var(--text);
+    }
+    .flow-group--preapproval .flow-inner-arrow { border-color: rgba(0,119,255,0.2); color: rgba(0,119,255,0.5); }
+
+    /* Awareness — purple */
+    .flow-group--awareness .flow-group-label { color: #a78bfa; }
+    .flow-group--awareness .flow-item {
+      background: rgba(139,92,246,0.07);
+      border-color: rgba(139,92,246,0.25);
+      color: var(--text);
+    }
+    .flow-group--awareness .flow-inner-arrow { border-color: rgba(139,92,246,0.2); color: rgba(139,92,246,0.5); }
+
+    /* Conversion — orange */
+    .flow-group--conversion .flow-group-label { color: #fb923c; }
+    .flow-group--conversion .flow-item {
+      background: rgba(249,115,22,0.07);
+      border-color: rgba(249,115,22,0.25);
+      color: var(--text);
+    }
+    .flow-group--conversion .flow-inner-arrow { border-color: rgba(249,115,22,0.2); color: rgba(249,115,22,0.5); }
+
+    /* Confirmation — green */
+    .flow-group--confirmation .flow-group-label { color: var(--accent); }
+    .flow-group--confirmation .flow-item {
+      background: rgba(0,200,150,0.07);
+      border-color: rgba(0,200,150,0.25);
+      color: var(--text);
+    }
+    .flow-group--confirmation .flow-inner-arrow { border-color: rgba(0,200,150,0.2); color: rgba(0,200,150,0.5); }
+
+    /* FOOTER */
+    footer {
+      padding: 48px 80px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    footer span { color: var(--accent); }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 24px 60px; }
+      section { padding: 60px 24px; }
+      .cards-2, .cards-3 { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .section-number { font-size: 48px; }
+      .flow { display: flex; flex-wrap: wrap; gap: 8px; }
+      .flow-item { flex: 0 0 calc(50% - 4px); }
+      .flow-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">R2</div>
+  <ul class="nav-links">
+    <li><a href="#problematic-partner">Problematic Partner</a></li>
+    <li><a href="#new-market">New Market Strategy</a></li>
+    <li><a href="#stickier">Becoming Stickier</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Pedro Palermo— Case Study</div>
+  <h1>Building the<br><span>capital arm</span> of<br>LatAm platforms</h1>
+  <p>A product perspective on diagnosing a struggling partnership, entering Brazil, and deepening R2's moat within platform ecosystems.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span>Focus Areas</span>
+      <span>3 Scenarios</span>
+    </div>
+    <div class="hero-meta-item">
+      <span>Markets</span>
+      <span>MX · BR · LatAm</span>
+    </div>
+    <div class="hero-meta-item">
+      <span>Product</span>
+      <span>Revenue-Based Financing</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- SECTION 1 -->
+<section id="problematic-partner" style="max-width:1100px; margin:0 auto; padding:100px 80px;">
+
+  <div class="section-header">
+    <div class="section-number">01</div>
+    <div class="section-title-block">
+      <div class="section-tag">Mexico Partnership</div>
+      <h2>A Problematic Partner</h2>
+      <p>Conversion rate ~50% below benchmark. Initial vintages projected unprofitable. What's going on — and how do we fix it?</p>
+    </div>
+  </div>
+
+  <!-- LENDING JOURNEY -->
+  <div class="question-block">
+    <div class="question-label">Context</div>
+    <div class="question-text">The R2 Lending Journey</div>
+    <div class="flow">
+
+      <!-- Pre-approval -->
+      <div class="flow-group flow-group--preapproval">
+        <div class="flow-group-label">Profile Validation</div>
+        <div class="flow-group-steps">
+          <div class="flow-item">
+            <div class="flow-num">01</div>
+            <div class="flow-label">Pre-approval</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow">→</div>
+
+      <!-- Awareness -->
+      <div class="flow-group flow-group--awareness">
+        <div class="flow-group-label">Awareness</div>
+        <div class="flow-group-steps">
+          <div class="flow-item">
+            <div class="flow-num">02</div>
+            <div class="flow-label">Merchant Discovers Availability</div>
+          </div>
+          <div class="flow-inner-arrow">→</div>
+          <div class="flow-item">
+            <div class="flow-num">03</div>
+            <div class="flow-label">Offer Selection</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow">→</div>
+
+      <!-- Conversion -->
+      <div class="flow-group flow-group--conversion">
+        <div class="flow-group-label">Conversion</div>
+        <div class="flow-group-steps">
+          <div class="flow-item">
+            <div class="flow-num">04</div>
+            <div class="flow-label">ID + Proof of Address Upload</div>
+          </div>
+          <div class="flow-inner-arrow">→</div>
+          <div class="flow-item">
+            <div class="flow-num">05</div>
+            <div class="flow-label">KYC Check</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow">→</div>
+
+      <!-- Confirmation -->
+      <div class="flow-group flow-group--confirmation">
+        <div class="flow-group-label">Confirmation</div>
+        <div class="flow-group-steps">
+          <div class="flow-item">
+            <div class="flow-num">06</div>
+            <div class="flow-label">Contract Signing</div>
+          </div>
+          <div class="flow-inner-arrow">→</div>
+          <div class="flow-item">
+            <div class="flow-num">07</div>
+            <div class="flow-label">Disbursement</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- HYPOTHESES -->
+  <div class="question-block">
+    <div class="question-label">Low Adoption</div>
+    <div class="question-text">What 2–3 hypotheses could be driving down our conversion rate?</div>
+    <div class="cards cards-3">
+      <div class="card card-accent">
+        <div class="card-number">Hypothesis 01</div>
+        <h3>Low awareness — merchants never noticed the offer</h3>
+        <p>Pre-approved merchants simply didn't find the offer or don't browse the platform.</p>
+      </div>
+      <div class="card">
+        <div class="card-number">Hypothesis 02</div>
+        <h3>Offer disinterest — price, fees, or fixed repayment</h3>
+        <p>The merchant saw the offer but wasn't motivated to proceed. All 5 offers carry the same APR — differentiation is only on amount and term. If the pricing doesn't work, none of the options do. The amount may miss their actual need, or the fee may feel expensive against alternatives.</p>
+      </div>
+      <div class="card">
+        <div class="card-number">Hypothesis 03</div>
+        <h3>Proof of address friction in the KYC step</h3>
+        <p>Uploading a proof of address is a high-friction step — many informal merchants don't have accepted documents in their own name, or face technical difficulties with the upload. This may be causing silent drop-off mid-funnel, between offer selection and disbursement.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 16px; padding: 18px 24px; background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); border-radius: 8px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 260px;">
+        <div style="font-size: 10px; font-weight: 700; color: #f59e0b; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 6px;">⚠ Fee viability risk</div>
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0;">A 20% fee exceeds the net profit margin of most merchant segments — merchants in these industries would operate at a loss for months until the loan is fully repaid.</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0;">
+        <span style="font-size: 11px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.15); border-radius: 5px; padding: 4px 10px; color: #d4a017;">Retail ~3–5%</span>
+        <span style="font-size: 11px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.15); border-radius: 5px; padding: 4px 10px; color: #d4a017;">Food service ~5–9%</span>
+        <span style="font-size: 11px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.15); border-radius: 5px; padding: 4px 10px; color: #d4a017;">Distribution ~2–4%</span>
+      </div>
+    </div>
+
+    <div class="insight" style="margin-top: 32px;">
+      Each hypothesis maps to a different stage of the journey — and the right intervention depends on <strong>where the drop-off is concentrated</strong>. Improving the offer won't help if merchants never saw it; reducing KYC friction won't help if they dropped off at the pricing step. The first action should be a <strong>step-by-step funnel breakdown</strong> to identify which stage has the steepest fall-off.
+    </div>
+
+    <div style="margin-top: 32px;">
+      <div class="question-text" style="margin-bottom: 24px;">What additional information would help validate each hypothesis?</div>
+    <div class="cards cards-3">
+      <div class="card">
+        <div class="card-number">For H1 — Awareness</div>
+        <h3>Visibility &amp; exposure data</h3>
+        <ul>
+          <li>Offer widget impression rate vs. active dashboard sessions</li>
+          <li>CTR on the embedded offer component (saw it → clicked)</li>
+          <li>Session recordings / heatmaps to see if the module is being scrolled past</li>
+          <li>Open rate of partner co-marketing emails and in-app notifications</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-number">For H2 — Offer disinterest</div>
+        <h3>Offer &amp; post-click behavior data</h3>
+        <ul>
+          <li>Drop-off rate at offer selection step (clicked but didn't proceed)</li>
+          <li>Distribution of offered amounts vs. merchants' stated financing needs</li>
+          <li>Exit survey: why didn't you continue with the offer?</li>
+          <li>Fee and amount benchmark vs. high-converting partner cohorts</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-number">For H3 — Address proof friction</div>
+        <h3>KYC &amp; document upload data</h3>
+        <ul>
+          <li>Drop-off rate specifically at the proof of address upload step</li>
+          <li>Average time spent on that step (high dwell time = technical or comprehension friction)</li>
+          <li>Document rejection rate and most common failure reasons</li>
+          <li>Comparison with partners that accept alternative proof of address types</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div class="insight" style="margin: 32px 0; border-left-color: #ffb400;">
+    <strong>Reframing the problem:</strong> Validating these hypotheses matters — but the data may not change the priority. The conversion problem is solvable with better placement, pricing, or UX. The fraud problem destroys economics regardless of conversion rate. At this stage, the primary issue to resolve is not how to convert more merchants, but how to restructure the incentives so that converted merchants don't default by design.
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- FRAUD CONTEXT -->
+  <div class="question-block">
+    <div class="question-label">Fraud Context</div>
+    <div class="question-text">The partnership is unprofitable due to high fraud — merchants receive financing and never transact again</div>
+
+    <div class="cards cards-2" style="margin-bottom: 20px;">
+      <div class="card" style="border-color: rgba(255,180,0,0.25); background: rgba(255,180,0,0.04);">
+        <div class="card-number" style="color: #ffb400;">Premise 01 — Scope boundary</div>
+        <h3>Platform usage signals were already filtered out</h3>
+        <p>Prior behavior on the platform — transaction history, GMV, engagement patterns — was already used as a pre-approval filter. Merchants who reached the offer stage passed that baseline. The fraud problem is therefore <strong>not</strong> about weak underwriting inputs; it emerges <strong>after</strong> the eligibility screen, in the identity and commitment layer.</p>
+      </div>
+      <div class="card" style="border-color: rgba(255,180,0,0.25); background: rgba(255,180,0,0.04);">
+        <div class="card-number" style="color: #ffb400;">Premise 02 — Scope boundary</div>
+        <h3>App security vulnerabilities are out of scope</h3>
+        <p>Disbursement is always made to the verified bank account of the contracting merchant. There is no vector here for funds to be redirected to a third party through an application exploit. The fraud pattern — receive capital, stop transacting — is therefore a <strong>deliberate intent problem</strong>, not a payment routing or security breach problem.</p>
+      </div>
+    </div>
+
+    <div class="insight" style="margin-bottom: 24px;">
+      <strong>What this tells us:</strong> With platform behavior filtered upstream and payment routing ruled out as an attack surface, the remaining fraud vector is a <strong>financial incentive problem</strong> — the MCA model's own repayment mechanics create a rational economic motive to delay payments.
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, rgba(255,70,70,0.05) 0%, rgba(255,70,70,0.02) 100%); border-color: rgba(255,107,107,0.2); margin-bottom: 0;">
+      <div class="card-number" style="color: #ff6b6b;">Root cause — Structural incentive to default</div>
+      <h3 style="margin-bottom: 16px;">The MCA model punishes fast repayment — so stopping transactions is the rational move</h3>
+      <p style="margin-bottom: 20px;">In R2's revenue-based financing model, the merchant pays a <strong>fixed fee</strong> regardless of how long repayment takes. Repaying faster generates a higher effective APR; delaying repayment lowers it. A merchant who stops transacting on the platform halts R2's collection mechanism entirely — and converts a short-term, high-APR obligation into something that never has to be repaid at all.</p>
+
+      <table style="width:100%; font-size:13px; border-collapse: collapse; margin-bottom: 20px;">
+        <thead>
+          <tr style="color: var(--muted); border-bottom: 1px solid var(--border);">
+            <td style="padding: 8px 12px;">Months to repay</td>
+            <td style="padding: 8px 12px;">Approx. time</td>
+            <td style="padding: 8px 12px;">Monthly avg revenue</td>
+            <td style="padding: 8px 12px;">Effective APR</td>
+            <td style="padding: 8px 12px;">Comment</td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 8px 12px; color: #ff6b6b; font-weight: 600;">1</td>
+            <td style="padding: 8px 12px; color: var(--muted);">30 days</td>
+            <td style="padding: 8px 12px; color: var(--muted);">U$ 30,000</td>
+            <td style="padding: 8px 12px; color: #ff6b6b; font-weight: 600;">~240%</td>
+            <td style="padding: 8px 12px; color: var(--muted);">Absurdly high</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 8px 12px; color: #ff6b6b; font-weight: 600;">2</td>
+            <td style="padding: 8px 12px; color: var(--muted);">60 days</td>
+            <td style="padding: 8px 12px; color: var(--muted);">U$ 15,000</td>
+            <td style="padding: 8px 12px; color: #ff6b6b; font-weight: 600;">~115%</td>
+            <td style="padding: 8px 12px; color: var(--muted);">Still extremely expensive</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 8px 12px; color: #ffb400; font-weight: 600;">4</td>
+            <td style="padding: 8px 12px; color: var(--muted);">~120 days</td>
+            <td style="padding: 8px 12px; color: var(--muted);">U$ 7,500</td>
+            <td style="padding: 8px 12px; color: #ffb400; font-weight: 600;">~56%</td>
+            <td style="padding: 8px 12px; color: var(--muted);">High</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 8px 12px; color: #ffb400; font-weight: 600;">5</td>
+            <td style="padding: 8px 12px; color: var(--muted);">~150 days</td>
+            <td style="padding: 8px 12px; color: var(--muted);">U$ 6,000</td>
+            <td style="padding: 8px 12px; color: #ffb400; font-weight: 600;">~45%</td>
+            <td style="padding: 8px 12px; color: var(--muted);">Starts entering typical MCA range</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 8px 12px; color: var(--accent); font-weight: 600;">6</td>
+            <td style="padding: 8px 12px; color: var(--muted);">~180 days (target)</td>
+            <td style="padding: 8px 12px; color: var(--muted);">U$ 5,000</td>
+            <td style="padding: 8px 12px; color: var(--accent); font-weight: 600;">~37%</td>
+            <td style="padding: 8px 12px; color: var(--muted);">Typical company target</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 12px; color: var(--accent); font-weight: 600;">12</td>
+            <td style="padding: 8px 12px; color: var(--muted);">365 days (max term)</td>
+            <td style="padding: 8px 12px; color: var(--muted);">U$ 2,500</td>
+            <td style="padding: 8px 12px; color: var(--accent); font-weight: 600;">~18%</td>
+            <td style="padding: 8px 12px; color: var(--muted);">Matches the nominal fixed fee (~20%)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2); border-radius: 8px; padding: 16px 20px; font-size: 14px; line-height: 1.7; color: var(--muted);">
+        <strong style="color: var(--text);">The arbitrage case:</strong> A merchant carrying loans at ~40% APR elsewhere receives a R2 offer of U$ 5,000 with a 20% fixed fee. They take the capital, stop transacting on the platform to avoid revenue-based deductions, and pay only on the final due date — effectively holding the capital interest-free for the entire period. Meanwhile, they use it to pay down higher-cost debt. <strong style="color: #ff6b6b;">The rational move is to minimize platform activity, delay repayment as long as possible, and arbitrage the cost of capital.</strong> In practice, R2 is paying ~U$ 1,000 to drive the partner's merchant into churn.
+      </div>
+    </div>
+  </div>
+
+  <!-- FRAUD FEATURES -->
+  <div class="question-block">
+    <div class="question-label">Fraud Prevention</div>
+    <div class="question-text">2 features to address the structural fraud incentive</div>
+    <div class="cards cards-2">
+      <div class="card">
+        <h3>Cap credit offers below the merchant's platform switching cost</h3>
+        <p>Define <strong>switching cost</strong> as the total cost a merchant would incur to migrate to a competing payment platform: integration fees, lost sales during transition, loyalty discounts foregone, and operational disruption. Only offer credit amounts below this threshold — making default-and-switch economically irrational.</p>
+        <br/>
+        <p style="color: #888; font-size: 13px; font-weight: 600;">Why it works:</p>
+        <p>If the credit on offer is worth less than what the merchant loses by switching platforms, the arbitrage disappears. The merchant's rational move becomes staying and repaying — not leaving. Fraud prevention becomes a pricing and sizing decision, not a detection problem.</p>
+      </div>
+      <div class="card">
+        <h3>Replace MCA with a traditional fixed-installment loan</h3>
+        <p>Structure the product as a standard loan with a fixed monthly installment and an interest rate — not an open-ended revenue share. The % of sales collection mechanic is preserved as the <em>payment method</em>: deductions continue until the month's installment is covered, then stop. The obligation exists regardless of platform activity.</p>
+        <br/>
+        <p style="color: #888; font-size: 13px; font-weight: 600;">Why it works:</p>
+        <p>In the current MCA model, every sale generates a deduction with no monthly ceiling — merchants with good months lose disproportionate revenue, creating an incentive to take transactions off-platform. A fixed installment removes that pressure: once paid, the merchant keeps the rest. It also decouples the debt from platform activity — the obligation exists regardless of whether the merchant transacts. Interest accrues on the outstanding balance: the longer the merchant delays, the more they owe.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPACT QUANTIFICATION -->
+  <div class="question-block">
+    <div class="question-label">Impact Measurement</div>
+    <div class="question-text">How would you quantify impact? What outcomes would you measure?</div>
+    <table class="priority-table" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; table-layout: fixed; width: 100%;">
+      <colgroup>
+        <col style="width: 14%">
+        <col style="width: 24%">
+        <col style="width: 31%">
+        <col style="width: 31%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Why It Matters</th>
+          <th style="color: var(--accent);">Cap below switching cost</th>
+          <th style="color: #0077ff;">Fixed-installment loan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>P&L</strong><br/><span style="color:var(--muted); font-size:13px">Net result across the originated cohort</span></td>
+          <td style="color:var(--muted); font-size:13px">North star — combines fraud losses, repayment performance, and cost of capital into a single outcome</td>
+          <td style="font-size:13px; color:var(--muted);">Improves if book size is held constant — fewer fraud losses on the same capital base flow directly to margin</td>
+          <td style="font-size:13px; color:var(--muted);">Revenue per customer may compress slightly, but should be offset by fraud reduction — net outcome depends on the magnitude of that improvement</td>
+        </tr>
+        <tr>
+          <td><strong>Fraud rate</strong><br/><span style="color:var(--muted); font-size:13px">% of loans with significant post-disbursement sales drop</span></td>
+          <td style="color:var(--muted); font-size:13px">Primary signal — a sharp revenue decline after disbursement is the clearest indicator of intentional fraud</td>
+          <td style="font-size:13px; color:var(--muted);">Primary lever — when the offer falls below switching cost, abandonment becomes economically irrational and the core incentive disappears</td>
+          <td style="font-size:13px; color:var(--muted);">Should decrease — capped installments reduce the revenue burden on merchants, removing the incentive to stop transacting and delay collection</td>
+        </tr>
+        <tr>
+          <td><strong>Average APR</strong><br/><span style="color:var(--muted); font-size:13px">Effective annualized rate across active loans</span></td>
+          <td style="color:var(--muted); font-size:13px">Tracks whether risk is being priced correctly and whether the product remains competitive in the market</td>
+          <td style="font-size:13px; color:var(--muted);">Smaller borrowers tend to prioritize access over cost — portfolio mix may shift toward less rate-sensitive merchants as offers are capped</td>
+          <td style="font-size:13px; color:var(--muted);">Directly configurable — a structured APR is far easier to calibrate than a flat fee whose effective rate varies unpredictably with repayment behavior</td>
+        </tr>
+        <tr>
+          <td><strong>Total allocated capital</strong><br/><span style="color:var(--muted); font-size:13px">Outstanding disbursed credit across the portfolio</span></td>
+          <td style="color:var(--muted); font-size:13px">Guardrail — fraud reduction should not come at the cost of collapsing the book; capital deployed reflects model confidence</td>
+          <td style="font-size:13px; color:var(--muted);">Downward pressure from smaller individual offers — maintaining book size requires growing the merchant base to compensate</td>
+          <td style="font-size:13px; color:var(--muted);">Naturally grows — longer repayment terms keep capital deployed for more time, expanding the outstanding book without requiring new originations</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PRIORITIZATION -->
+  <div class="question-block">
+    <div class="question-label">Prioritization</div>
+    <div class="question-text">Which feature would you prioritize for the next sprint, and why?</div>
+    <div class="cards cards-2">
+      <div class="card card-accent">
+        <div class="card-icon">✓</div>
+        <div class="card-number">Prioritize First</div>
+        <h3>Cap credit offers below switching cost</h3>
+        <p><strong>Reasoning:</strong> This is a configuration change, not a product rebuild. Offer sizing is already a parameter in the underwriting model — capping it below the merchant's switching cost requires no new data source, no API integration, and no legal review. It can be deployed in days and validated within the same cohort.</p>
+        <br/>
+        <p style="color:var(--muted); font-size: 13px;">The fixed-installment loan addresses the problem at a deeper level — but it implies changes across the product, pricing model, and potentially operations and legal. It should follow once the cap provides signal on the fraud incentive.</p>
+      </div>
+      <div class="card" style="background: var(--surface2);">
+        <div class="card-number">Decision Framework Used</div>
+        <h3>Impact × Effort × Business Risk</h3>
+        <br/>
+        <table style="width:100%; font-size:13px; border-collapse: collapse;">
+          <tr style="color: var(--muted);">
+            <td style="padding: 6px 0;">Feature</td>
+            <td>Impact</td>
+            <td>Effort</td>
+            <td>Business risk</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 0; font-weight:600; color: var(--accent);">Cap below switching cost</td>
+            <td><span class="badge badge-green">High</span></td>
+            <td><span class="badge badge-green">Low</span></td>
+            <td><span class="badge badge-green">Low</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 0; font-weight:600;">Fixed-installment loan</td>
+            <td><span class="badge badge-green">High</span></td>
+            <td><span class="badge badge-yellow">Medium</span></td>
+            <td><span class="badge badge-yellow">Medium</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- SECTION 2 -->
+<section id="new-market" style="max-width:1100px; margin:0 auto; padding:100px 80px;">
+
+  <div class="section-header">
+    <div class="section-number">02</div>
+    <div class="section-title-block">
+      <div class="section-tag">Brazil Expansion</div>
+      <h2>New Market Strategy</h2>
+      <p>First partnership in Brazil signed. New regulation, fraud exposure, and a cold-start credit problem. What do we build first?</p>
+    </div>
+  </div>
+
+  <!-- MARKET REALITY -->
+  <div class="question-block">
+    <div class="question-label">Market Reality</div>
+    <div class="question-text">Why does R2's product need to make repayment rational — not just obligatory?</div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-number">01 — Competition</div>
+        <h3>Merchants have options. Many of them.</h3>
+        <p>Brazil's SMB credit market is fragmented across factoring companies, fintech lenders, BNPL platforms, and informal networks.</p>
+        <br/>
+        <p style="color: var(--muted); font-size: 14px;">Pricing power is limited. Merchant lock-in through product design, not contract terms, is the only durable advantage.</p>
+      </div>
+      <div class="card">
+        <div class="card-number">02 — Collection</div>
+        <h3>SMBs pay back when it benefits them.</h3>
+        <p>Legal recovery of SMB debt in Brazil takes 12–24 months and rarely covers principal. Default rates across the sector run 15–25%. Merchants understand this — and make rational calculations about whether repaying is cheaper than defaulting.</p>
+        <br/>
+        <p style="color: var(--muted); font-size: 14px;">Contract enforcement at scale doesn't work. R2's collection mechanism has to be the product itself.</p>
+      </div>
+    </div>
+
+    <div class="insight" style="margin-top: 24px;">
+      <strong>The constraint this sets:</strong> R2 cannot rely on legal recourse to enforce repayment. The product has to make default economically irrational.
+    </div>
+  </div>
+
+  <!-- COLD START -->
+  <div class="question-block">
+    <div class="question-label">Cold Start</div>
+    <div class="question-text">How does R2 underwrite merchants with no prior credit history on the platform?</div>
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-number">The problem</div>
+        <h3>No R2-specific repayment data exists at launch</h3>
+        <p>R2 has never operated in Brazil. There is no internal credit behavior history — no repayment curves, no default cohorts, no feature weights calibrated to this market.</p>
+      </div>
+      <div class="card card-accent">
+        <div class="card-number">Why it's manageable</div>
+        <h3>Platform sales data is enough for the initial product</h3>
+        <p>R2's loans in Brazil are small and repay within one month through automatic deductions. At that size and duration, the underwriting question is narrow: does this merchant have stable, recent sales volume on the platform? The partner already has that data.</p>
+        <br/>
+        <p style="font-size: 13px; color: var(--muted);">Credit bureau scores (Serasa/SPC) and R2's own repayment history become valuable as loan sizes grow and terms extend. At launch, platform transaction data — recency, frequency, volume — is a sufficient signal for a product designed to minimize exposure per merchant.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- USURY QUESTION -->
+  <div class="question-block">
+    <div class="question-label">Regulatory Constraints</div>
+    <div class="question-text">Why can't R2's revenue-based financing model run under Brazilian credit regulation?</div>
+    <div class="card card-accent">
+      <div class="card-number">Licensing</div>
+      <h3>Operating credit in Brazil requires a BCB-issued license</h3>
+      <p>Brazil requires a BCB license to offer credit (e.g., SCD — Sociedade de Crédito Direto). R2 doesn't hold one. Workaround: partner with a licensed bank or FIDC. Trade-off: margin-sharing, added cost, and legal structuring that requires specialist counsel before a single loan goes out.</p>
+      <p style="margin-top: 14px; color: var(--muted); font-size: 14px;">Partnering with high-profile platforms accelerates this risk: regulators pay attention to embedded credit at scale. Getting the structure right before launch is required.</p>
+      <p style="margin-top: 14px; color: var(--muted); font-size: 14px;">Brazil's usury law is not a profitability constraint — it is a framing constraint. Loans structured as fixed-rate installment credit with declared CET are fully compliant at rates the market already accepts. The rate itself isn't the problem; how interest is calculated is.</p>
+    </div>
+  </div>
+
+  <!-- UNIT ECONOMICS BRAZIL -->
+  <div class="question-block">
+    <div class="question-label">Unit Economics</div>
+    <div class="question-text">At what rate is R2 effectively lending in Brazil — and how does it compare to the market?</div>
+
+    <div class="insight">
+      R2's flat fee maps directly to a monthly interest rate — and that rate needs to be recalibrated for the Brazilian market. Rates, penalties, and revenue share percentages priced for other markets will not land the same way here. <strong>The parameters have to be modeled against local benchmarks.</strong>
+    </div>
+
+    <div class="insight" style="border-left-color: #ffb400; margin: 28px 0;">
+      <strong>Parameters to model:</strong> deduction rate (% of sales), interest rate, penalty rate, and loan size. Set these so the loan repays within one month. At that repayment speed, the outstanding balance stays below the merchant's cost of switching platforms — the point at which default stops making financial sense.
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card">
+        <div class="card-number">Brazilian SMB credit landscape</div>
+        <h3>The merchants R2 serves pay 8–17%/month</h3>
+        <p>Bank credit costs 2–4%/month but is effectively inaccessible: collateral, documentation, and multi-week processing disqualify most SMBs before the application starts.</p>
+        <br/>
+        <p>Factoring fills part of the gap at 3–8%/month for established merchants, higher for micro-businesses. Informal lenders cover the rest at ~17%/month, with NPL of 15–25% baked into the rate. The merchants R2 targets — platform-native, underbanked — sit in this 8–17% corridor.</p>
+      </div>
+      <div class="card card-accent">
+        <div class="card-number">R2's risk-adjusted position</div>
+        <h3>Lower loan per merchant. Lower default exposure.</h3>
+        <p>An informal lender earns ~17%/month — but absorbs 20%+ NPL and runs a collections operation. Net of losses: roughly 13.6%/month, before recovery cost and legal exposure.</p>
+        <br/>
+        <p>R2's approach: size loans so they repay within one month of platform deductions. At that loan size, the outstanding balance stays below the merchant's cost of switching platforms — collected automatically, with no collections stack and no legal exposure.</p>
+        <br/>
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.9;">
+          NPL: ~2–3%<br/>
+          Net yield: ~8–10%/month<br/>
+          Annual (compound): ~150–215%
+        </p>
+      </div>
+    </div>
+
+    <!-- Risk Profile Table -->
+    <div style="margin-top: 36px; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: 0.8px;">Risk Profile — Brazil Credit Market</div>
+    <div style="overflow-x: auto; margin-bottom: 8px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border);">
+        <thead>
+          <tr style="background: #1a2e3a;">
+            <th style="padding: 12px 16px; text-align: left; font-weight: 600; color: var(--text);">Product</th>
+            <th style="padding: 12px 16px; text-align: center; font-weight: 600; color: var(--text);">Monthly rate</th>
+            <th style="padding: 12px 16px; text-align: center; font-weight: 600; color: var(--text);">Annual rate</th>
+            <th style="padding: 12px 16px; text-align: center; font-weight: 600; color: var(--text);">Expected NPL</th>
+            <th style="padding: 12px 16px; text-align: center; font-weight: 600; color: var(--text);">Est. net yield*</th>
+            <th style="padding: 12px 16px; text-align: left; font-weight: 600; color: var(--text);">Lender control</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-top: 1px solid var(--border);">
+            <td style="padding: 12px 16px; color: var(--muted);">Personal Credit</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">6–9%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">100%+</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">7–8%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">~92–112%</td>
+            <td style="padding: 12px 16px; color: var(--muted);">None (credit score)</td>
+          </tr>
+          <tr style="border-top: 1px solid var(--border);">
+            <td style="padding: 12px 16px; color: var(--muted);">Payroll Credit</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">1.1–3.5%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">15–50%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">2–3%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">~15–49%</td>
+            <td style="padding: 12px 16px; color: var(--muted);">Income (payroll deduction)</td>
+          </tr>
+          <tr style="border-top: 1px solid var(--border);">
+            <td style="padding: 12px 16px; color: var(--muted);">Secured Loan</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">1.0–2.0%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">12–30%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">1–2%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--muted);">~12–30%</td>
+            <td style="padding: 12px 16px; color: var(--muted);">Asset (judicial execution)</td>
+          </tr>
+          <tr style="border-top: 1px solid var(--border); background: rgba(0,200,150,0.06);">
+            <td style="padding: 12px 16px; color: var(--accent); font-weight: 700;">R2 ★</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--accent); font-weight: 700;">8–10%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--accent); font-weight: 700;">~150–215%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--accent); font-weight: 700;">~2–3%</td>
+            <td style="padding: 12px 16px; text-align: center; color: var(--accent); font-weight: 700;">~145–210%</td>
+            <td style="padding: 12px 16px; color: var(--accent); font-weight: 700;">Revenue share (platform deduction)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 12px; color: var(--muted); margin-bottom: 36px;">* Est. net yield = Annual rate × (1 − NPL), calculated using range extremes. R2 targets 8–10%/month with payroll/secured-level NPL — above personal credit gross yield at a fraction of the default risk.</p>
+
+    <div style="margin-top: 32px; padding: 24px 28px; background: rgba(0,200,150,0.05); border: 1px solid rgba(0,200,150,0.15); border-radius: 12px;">
+      <p style="font-size: 15px; line-height: 1.8; color: var(--text);">Merchants without formal credit access routinely pay 17%/month to informal lenders. R2 at 8–10%/month is not the expensive option — <strong>it can be the cheapest formal credit available, tied to a platform they cannot afford to leave.</strong></p>
+    </div>
+  </div>
+
+  <!-- PRODUCT ADJUSTMENTS -->
+  <div class="question-block">
+    <div class="question-label">Product Adaptation</div>
+    <div class="question-text">What product adjustments would you recommend to comply with Brazilian regulation?</div>
+    <div class="cards cards-3">
+      <div class="card">
+        <div class="card-number">Payment Rails</div>
+        <h3>PIX integration via the National Payment System</h3>
+        <p>Integrate PIX via the SPI (Sistema de Pagamentos Instantâneos) for disbursements and repayment collection. Instant settlement, near-universal coverage — it's the only rail needed. Cash-in networks (boleto at Lotéricas) add cost and complexity with marginal reach: PIX covers 150M+ users and handles the vast majority of SMB transactions, including informal merchants who operate mobile-first.</p>
+      </div>
+      <div class="card card-accent">
+        <div class="card-number">Legal Foundation — Non-negotiable</div>
+        <h3>Establish the legal structure to charge interest</h3>
+        <p>BCB license (or licensed partner), CET-compliant contracts, fixed monthly rate disclosed at signing. None of this is optional — it's the floor below which R2 cannot operate in Brazil.</p>
+      </div>
+      <div class="card">
+        <div class="card-number">Product Model</div>
+        <h3>Fixed-rate loan pricing and calculation</h3>
+        <p>Fixed rate declared upfront. Monthly installment defined at signing. Sales deductions continue as the repayment method. Any amount collected above the monthly installment is applied as early repayment — the outstanding balance is recalculated accordingly each month.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPABILITY PRIORITIZATION -->
+  <div class="question-block">
+    <div class="question-label">Build Roadmap</div>
+    <div class="question-text">How would you prioritize the core capabilities to build? Any additional capabilities to consider?</div>
+
+    <div class="insight" style="margin-bottom: 28px;">
+      <strong>Prioritization framework:</strong> Capabilities are grouped by what they unblock.<br/>
+      <strong>P0 — Needed to launch.</strong> Without these, no loan can be originated. PIX, legal structure, and the adapted credit model are hard dependencies; nothing else moves until they're live.<br/>
+      <strong>P1 — Needed to consolidate.</strong> Operations that break at low volume: reconciliation and merchant support. These can trail launch by weeks, not months.<br/>
+      <strong>P2 — Needed to optimize and reduce cost.</strong> Collections, merchant dashboards, KYC, and credit bureau integration improve unit economics and reduce risk — but none of them block the first cohort.
+    </div>
+
+    <table class="priority-table" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 32px;">
+      <thead>
+        <tr>
+          <th>Priority</th>
+          <th>Capability</th>
+          <th>Rationale</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-green">P0</span></td>
+          <td><strong>PIX payouts</strong></td>
+          <td style="color: var(--muted); font-size:14px">No loan moves without it. PIX covers disbursements and repayment collection — instant, universal, no other rail needed. Everything else is blocked until this is live.</td>
+          <td><span class="badge badge-blue">Infra</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">P0</span></td>
+          <td><strong>Product compliance</strong></td>
+          <td style="color: var(--muted); font-size:14px">Runs in parallel with PIX. BCB license or licensed partner, CET disclosure, compliant contracts — without this structure, no loan is legal.</td>
+          <td><span class="badge badge-red">Regulatory</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">P0</span></td>
+          <td><strong>Adapted credit model</strong></td>
+          <td style="color: var(--muted); font-size:14px">MCA can't run in Brazil. Replace it with fixed-rate installments: rate declared upfront, schedule set at signing. This isn't a feature — it's the product.</td>
+          <td><span class="badge badge-red">Regulatory</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">P1</span></td>
+          <td><strong>Internal reconciliation</strong></td>
+          <td style="color: var(--muted); font-size:14px">Every disbursement, deduction, and installment must be matched. Without it, R2 can't track outstanding balances or portfolio health — and any reporting or audit is impossible.</td>
+          <td><span class="badge badge-blue">Ops</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">P1</span></td>
+          <td><strong>Merchant support</strong></td>
+          <td style="color: var(--muted); font-size:14px">Without loan visibility in the support tool, every credit ticket is blind. Also needs defined flows for restructuring and disputes — both will be common with first-time borrowers.</td>
+          <td><span class="badge badge-blue">Ops</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">P2</span></td>
+          <td><strong>Collections process</strong></td>
+          <td style="color: var(--muted); font-size:14px">Escalation path, negotiation flows, legal recovery. Not needed on day one, but deploying volume without a collections process is a balance sheet risk — design it before it's needed.</td>
+          <td><span class="badge badge-yellow">Risk</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">P2</span></td>
+          <td><strong>Merchant loan dashboard</strong></td>
+          <td style="color: var(--muted); font-size:14px">Merchants need balance, next installment, and deduction history visible at all times. Reduces support load and builds trust in a market where many first-time borrowers will be watching every deduction.</td>
+          <td><span class="badge badge-blue">UX</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">P2</span></td>
+          <td><strong>KYC platform</strong></td>
+          <td style="color: var(--muted); font-size:14px">Required for compliance, but a lightweight third-party provider works at launch. Third-party KYC models aren't built for R2's structure — evaluate the build-vs-buy trade-off once volume makes the cost material.</td>
+          <td><span class="badge badge-red">Regulatory</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">P2</span></td>
+          <td><strong>Credit bureau (Serasa/SPC)</strong></td>
+          <td style="color: var(--muted); font-size:14px">Not a launch blocker — platform behavioral data covers the gap at first. Bureau models aren't adapted to R2's credit structure either: added cost, limited signal quality, real unit economics impact. Integrate once volume is stable.</td>
+          <td><span class="badge badge-yellow">Risk</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+</section>
+
+
+<!-- SECTION 3 -->
+<section id="stickier" style="max-width:1100px; margin:0 auto; padding:100px 80px;">
+
+  <div class="section-header">
+    <div class="section-number">03</div>
+    <div class="section-title-block">
+      <div class="section-tag">Product Strategy</div>
+      <h2>Becoming Stickier</h2>
+      <p>Revenue-based financing is the wedge. What's the next product, and how does R2 make itself impossible to replace?</p>
+    </div>
+  </div>
+
+  <!-- NEXT PRODUCT -->
+  <div class="question-block">
+    <div class="question-label">Next Product</div>
+    <div class="question-text">What would be the next financial product you'd offer SMB sellers on this platform?</div>
+
+    <div class="cards cards-2" style="margin-bottom: 24px;">
+      <div class="card card-accent">
+        <div class="card-number">Recommended Next Product</div>
+        <h3>Sales-backed business card</h3>
+        <p>A business credit card with a limit set by the merchant's sales history on the platform. Repayment happens automatically — a small percentage of daily sales is swept until the balance is cleared, just like R2's existing advances.</p>
+        <br/>
+        <p style="font-size:13px; color: var(--muted);">Unlike a one-time advance, the card is always live. Merchants use it for everyday business spend; R2 earns interchange on every transaction. No crisis needed — it's a product built for healthy merchants, not just distressed ones.</p>
+      </div>
+      <div class="card">
+        <div class="card-number">Why this product?</div>
+        <h3>4 strategic reasons</h3>
+        <ul style="margin-top: 8px;">
+          <li><strong>New revenue stream:</strong> Interchange fees (1–2% of spend) generate revenue whether or not the merchant needs emergency capital</li>
+          <li><strong>Reduces platform concentration risk:</strong> Card spend happens off-platform — R2 earns from the merchant's entire business, not only from transactions on one partner. If a partner churns, R2 retains the card relationship</li>
+          <li><strong>Broader addressable market:</strong> Merchants who don't need a loan still need a business card — expands eligibility beyond distressed cases</li>
+          <li><strong>Always-on relationship:</strong> Daily card usage keeps R2 embedded in the merchant's operations, not waiting for the next liquidity event</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- BECOMING INDISPENSABLE -->
+  <div class="question-block">
+    <div class="question-label">Defensibility</div>
+    <div class="question-text">How does R2 protect itself from being displaced by an in-house lending solution after 2 years?</div>
+
+    <div class="insight" style="margin-bottom: 28px;">
+      <strong>The threat is real:</strong> If R2 proves the model works, it hands the partner a playbook — risk data, repayment behavior, merchant segments — and the partner may decide the margin R2 earns is margin they'd rather keep. The first line of defense is contractual: longer terms with meaningful non-compete clauses buy time and raise the cost of defection. Where that isn't possible, R2 has to get ahead of it — deepening integration, expanding product surface, and making the replacement cost high enough that the partner's build-vs-buy calculus never closes.
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card card-accent">
+        <div class="card-number">Moat 01</div>
+        <h3>Early profitability as investment capacity</h3>
+        <p>Reaching unit-level profitability early expands R2's capacity to invest — in new markets, new products, and deeper platform integration — without depending on partners to fund that growth. A company that needs its next client to survive is negotiating from weakness.</p>
+        <br/>
+        <p style="font-size: 13px; color: var(--accent);">Hitting financial milestones early converts partner dependency into partner optionality. The goal is not profitability as an end state — it is profitability as the mechanism that lets R2 grow on its own terms.</p>
+      </div>
+      <div class="card">
+        <div class="card-number">Moat 02</div>
+        <h3>Cross-platform merchant identity</h3>
+        <p>If a merchant operates on multiple platforms where R2 is present (Rappi + another marketplace), R2 has a cross-platform financial profile that no single partner can replicate in-house. This cross-platform view becomes more valuable over time — and is R2's alone to offer.</p>
+      </div>
+      <div class="card">
+        <div class="card-number">Moat 03</div>
+        <h3>Expand to adjacent financial products</h3>
+        <p>Each new product — insurance, supply chain financing, accounts payable — adds integration points and switching costs. A partner who builds lending in-house still needs insurance, still needs supplier financing.</p>
+      </div>
+      <div class="card">
+        <div class="card-number">Moat 04</div>
+        <h3>Market fragmentation as a structural advantage</h3>
+        <p>No single platform in a fragmented market has enough volume to justify building financial infrastructure in-house. R2 operates across all of them — accumulating repayment data, behavioral signals, and credit history that no individual platform can replicate.</p>
+      </div>
+    </div>
+  </div>
+
+
+</section>
+
+
+<!-- CONCLUSION -->
+<section style="max-width:1100px; margin:0 auto; padding:100px 80px;">
+
+  <div class="section-header">
+    <div class="section-number" style="color: var(--accent);">→</div>
+    <div class="section-title-block">
+      <div class="section-tag">Recap</div>
+      <h2>Key Takeaways</h2>
+    </div>
+  </div>
+
+  <div class="cards cards-3" style="margin-bottom: 40px;">
+    <div class="card" style="border-top: 2px solid var(--accent);">
+      <div class="card-number">01 — Problematic Partner</div>
+      <h3>Fix the incentive, not the funnel</h3>
+      <p>Conversion is solvable. The existential problem is that R2's MCA model makes default the rational choice. Cap offers below switching cost immediately; restructure toward fixed installments next.</p>
+    </div>
+    <div class="card" style="border-top: 2px solid var(--accent);">
+      <div class="card-number">02 — Brazil</div>
+      <h3>Small loans, fast repayment, compliant structure</h3>
+      <p>MCA doesn't work under Brazilian regulation. Replace it with fixed-rate installment loans, size them to repay within one month, and use PIX as the single payment rail. Platform sales data handles cold-start underwriting at that loan size.</p>
+    </div>
+    <div class="card" style="border-top: 2px solid var(--accent);">
+      <div class="card-number">03 — Stickiness</div>
+      <h3>Own the merchant, not just the loan</h3>
+      <p>A sales-backed business card moves R2 from one-time advances to daily financial infrastructure. It generates revenue off-platform, reduces partner concentration risk, and makes the replacement cost too high for partners to justify building in-house.</p>
+    </div>
+  </div>
+
+  <div class="insight" style="border-left-color: var(--accent);">
+    <strong>One thread connects all three:</strong> R2 wins when the product makes the right behavior — repaying, staying on the platform, deepening usage — also the merchant's best financial move. Every proposal here is built on that principle: align incentives first, then scale.
+  </div>
+
+</section>
+
+<footer>
+  R2 Product Case Study &nbsp;·&nbsp; Pedro Palermo &nbsp;·&nbsp; <span>2026</span>
+</footer>
+
+</body>
+</html>
